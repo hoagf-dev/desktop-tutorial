@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập — Tiệm Bánh Ngọt</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="hdr"></header>
+
+<div class="auth-wrap">
+  <span class="floaty" style="top:8%;left:6%">🧁</span>
+  <span class="floaty" style="top:62%;left:3%;animation-delay:-2s;font-size:46px">🍓</span>
+  <span class="floaty" style="top:14%;right:7%;animation-delay:-4s;font-size:46px">🍰</span>
+  <span class="floaty" style="bottom:8%;right:5%;animation-delay:-1s">🍩</span>
+  <span class="floaty" style="top:44%;left:46%;animation-delay:-5s;font-size:28px">✨</span>
+  <span class="floaty" style="bottom:6%;left:30%;animation-delay:-3s;font-size:32px">🍪</span>
+
+  <div class="auth">
+    <div class="auth-art">
+      <span class="sprinkle" style="top:10%;left:12%;background:#ff5a8a;transform:rotate(30deg)"></span>
+      <span class="sprinkle" style="top:20%;right:14%;background:#fff;transform:rotate(-40deg)"></span>
+      <span class="sprinkle" style="bottom:18%;left:10%;background:#7cc4ff;transform:rotate(60deg)"></span>
+      <span class="sprinkle" style="bottom:12%;right:18%;background:#f6b94b;transform:rotate(10deg)"></span>
+      <span class="sprinkle" style="top:45%;left:6%;background:#3fae6a;transform:rotate(-20deg)"></span>
+      <div id="artCake"></div>
+      <h2 id="artTitle">Chào mừng bạn!</h2>
+      <p id="artSub">Đăng nhập để đặt bánh và theo dõi đơn hàng nhé 🍰</p>
+      <ul class="perks">
+        <li>🎁 Đặt bánh nhanh trong 1 phút</li>
+        <li>📦 Theo dõi đơn hàng theo thời gian thực</li>
+        <li>🚚 Miễn phí giao hàng đơn lớn</li>
+      </ul>
+    </div>
+    <div class="auth-form">
+      <h2 class="script" style="color:var(--pink-d);font-size:30px;margin-top:6px">Tiệm Bánh Ngọt</h2>
+      <div class="tabs" id="tabs" data-i="0">
+        <button id="tLogin" class="on" type="button">Đăng nhập</button>
+        <button id="tReg" type="button">Đăng ký</button>
+      </div>
+      <div class="err" id="err"></div>
+
+      <form id="fLogin">
+        <div class="field"><label>Tên đăng nhập hoặc số điện thoại</label>
+          <div class="iconfield"><span class="ic">👤</span><input id="lu" required autocomplete="username" placeholder="VD: admin"></div></div>
+        <div class="field"><label>Mật khẩu</label>
+          <div class="iconfield"><span class="ic">🔑</span><input id="lp" type="password" required autocomplete="current-password" placeholder="••••••"><button type="button" class="eye" data-for="lp" aria-label="Hiện mật khẩu">👁️</button></div></div>
+        <button class="btn" style="width:100%" type="submit">Đăng nhập 🧁</button>
+        <p class="hint" style="margin-top:12px;text-align:center">Chủ tiệm: tài khoản <b>admin</b> / mật khẩu <b>admin123</b> (hãy đổi trong phần Quản trị).</p>
+      </form>
+
+      <form id="fReg" style="display:none">
+        <div class="field"><label>Họ và tên</label>
+          <div class="iconfield"><span class="ic">😊</span><input id="rn" required></div></div>
+        <div class="row2">
+          <div class="field"><label>Số điện thoại</label><div class="iconfield"><span class="ic">📞</span><input id="rph" required inputmode="tel"></div></div>
+          <div class="field"><label>Tên đăng nhập</label><div class="iconfield"><span class="ic">👤</span><input id="ru" required autocomplete="username"></div></div>
+        </div>
+        <div class="field"><label>Mật khẩu (từ 6 ký tự)</label>
+          <div class="iconfield"><span class="ic">🔑</span><input id="rp" type="password" required minlength="6" autocomplete="new-password"><button type="button" class="eye" data-for="rp" aria-label="Hiện mật khẩu">👁️</button></div></div>
+        <button class="btn" style="width:100%" type="submit">Tạo tài khoản 🎂</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+renderChrome('login');
+document.getElementById('artCake').innerHTML = cakeSVG('#ff8fb1');
+const next = new URLSearchParams(location.search).get('next');
+const $ = id => document.getElementById(id);
+function showErr(m) {
+  const b = $('err'); b.textContent = m; b.classList.add('show');
+  const f = $('fLogin').style.display === 'none' ? $('fReg') : $('fLogin');
+  f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+}
+function tab(login) {
+  $('tLogin').classList.toggle('on', login); $('tReg').classList.toggle('on', !login);
+  $('tabs').dataset.i = login ? 0 : 1;
+  $('fLogin').style.display = login ? '' : 'none'; $('fReg').style.display = login ? 'none' : '';
+  $('err').classList.remove('show');
+  $('artTitle').textContent = login ? 'Chào mừng bạn!' : 'Tham gia cùng tiệm!';
+  $('artSub').textContent = login ? 'Đăng nhập để đặt bánh và theo dõi đơn hàng nhé 🍰' : 'Tạo tài khoản miễn phí để đặt những chiếc bánh ngon nhất 🎂';
+}
+$('tLogin').onclick = () => tab(true); $('tReg').onclick = () => tab(false);
+document.querySelectorAll('.eye').forEach(b => b.onclick = () => {
+  const i = $(b.dataset.for), show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? '🙈' : '👁️';
+});
+function done(u) {
+  DB.set('session', u.id);
+  navTo(u.role === 'admin' ? 'admin.html' : (next && /^[a-z]+\.html$/.test(next) ? next : 'index.html'));
+}
+$('fLogin').onsubmit = e => {
+  e.preventDefault();
+  const k = $('lu').value.trim().toLowerCase();
+  const u = getUsers().find(x => (x.username.toLowerCase() === k || (x.phone && x.phone === k)) && x.password === $('lp').value);
+  if (!u) return showErr('Sai tên đăng nhập hoặc mật khẩu.');
+  done(u);
+};
+$('fReg').onsubmit = e => {
+  e.preventDefault();
+  const users = getUsers(), un = $('ru').value.trim();
+  if (!/^[\w.]{3,}$/.test(un)) return showErr('Tên đăng nhập tối thiểu 3 ký tự, chỉ gồm chữ, số, dấu chấm, gạch dưới.');
+  if (users.some(x => x.username.toLowerCase() === un.toLowerCase())) return showErr('Tên đăng nhập đã tồn tại.');
+  const u = { id: uid('u_'), role: 'customer', name: $('rn').value.trim(), username: un, phone: $('rph').value.trim(), password: $('rp').value };
+  users.push(u); DB.set('users', users); done(u);
+};
+if (getUser()) done(getUser());
+</script>
+</body>
+</html>

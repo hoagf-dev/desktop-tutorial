@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đơn của tôi — Tiệm Bánh Ngọt</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="hdr"></header>
+<main class="container" style="max-width:860px">
+  <div class="page-hero">
+    <span class="bub" style="width:110px;height:110px;top:-30px;left:40%"></span>
+    <span class="bub" style="width:60px;height:60px;bottom:12px;left:10%;animation-delay:-2s"></span>
+    <div style="position:relative;z-index:1"><h1>Đơn hàng của tôi</h1><p>Theo dõi hành trình chiếc bánh đến tay bạn 🚚</p></div>
+    <div class="big">📦</div>
+  </div>
+  <div class="toolbar" id="filters" style="justify-content:flex-start"></div>
+  <div id="list"></div>
+</main>
+<div id="ftr"></div>
+<script src="app.js"></script>
+<script>
+renderChrome('orders');
+const u = getUser();
+const list = document.getElementById('list');
+const stCls = { 'Chờ xác nhận': 'y', 'Đã xác nhận': 'b', 'Đang giao': 'b', 'Hoàn thành': 'g', 'Đã hủy': 'r' };
+const FLOW = [['Chờ xác nhận', '🕐'], ['Đã xác nhận', '✅'], ['Đang giao', '🚚'], ['Hoàn thành', '🎉']];
+let fil = 'Tất cả';
+
+function timeline(o) {
+  if (o.status === 'Đã hủy') return `<div class="track cancel"><div class="tk on"><div class="d">✕</div>Đơn đã bị hủy</div></div>`;
+  const idx = FLOW.findIndex(f => f[0] === o.status);
+  return `<div class="track">${FLOW.map((f, i) => `<div class="tk ${i <= idx ? 'on' : ''}"><div class="d">${i < idx ? '✓' : f[1]}</div>${f[0]}</div>`).join('')}</div>`;
+}
+function render() {
+  if (!u) {
+    list.innerHTML = '<div class="empty"><div class="e">🔒</div><p style="margin:8px 0 16px">Hãy đăng nhập để xem đơn hàng.</p><a class="btn" href="login.html?next=orders.html">Đăng nhập</a></div>';
+    return;
+  }
+  const all = getOrders().filter(o => o.userId === u.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  document.getElementById('filters').innerHTML = all.length
+    ? ['Tất cả', ...FLOW.map(f => f[0]), 'Đã hủy'].map(s => `<button class="chip ${s === fil ? 'on' : ''}" data-s="${s}">${s}${s === 'Tất cả' ? ' (' + all.length + ')' : ''}</button>`).join('') : '';
+  const mine = fil === 'Tất cả' ? all : all.filter(o => o.status === fil);
+  const S = getSettings();
+  list.innerHTML = mine.length ? mine.map((o, n) => `<div class="order st-${stCls[o.status] === 'b' ? 'y' : stCls[o.status] || 'y'}" style="animation-delay:${n * .08}s">
+    <div class="top"><b class="code">🧁 #${esc(o.code)}</b><span class="pill ${stCls[o.status] || ''}">${esc(o.status)}</span></div>
+    <div class="hint">${new Date(o.createdAt).toLocaleString('vi-VN')}</div>
+    ${timeline(o)}
+    <div class="items">${o.items.map(i => `<div><span>🍰 ${esc(i.name)} × ${i.qty}</span><b>${money(i.price * i.qty)}</b></div>`).join('')}
+      <div style="border-top:1px dashed var(--pink);margin-top:6px;padding-top:6px"><span>Phí giao hàng</span><b>${o.shipFee ? money(o.shipFee) : 'Miễn phí'}</b></div></div>
+    <div>📍 ${esc(o.customer.address)} · 📞 ${esc(o.customer.phone)}</div>
+    <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <span>${o.payMethod === 'bank' ? '🏦 Chuyển khoản' : '💵 Tiền mặt'} · <span class="pill ${o.paid ? 'g' : 'y'}">${o.paid ? 'Đã thanh toán' : 'Chưa thanh toán'}</span></span>
+      <b style="font-size:20px;color:var(--pink-d)">Tổng: ${money(o.total)}</b></div>
+    ${o.payMethod === 'bank' && !o.paid && o.status !== 'Đã hủy' ? `<div class="bank-box show" style="margin-top:12px"><div><span>Chuyển khoản tới</span><b>${esc(S.bank)} – ${esc(S.bankNumber)}</b></div><div><span>Chủ tài khoản</span><b>${esc(S.bankHolder)}</b></div><div><span>Nội dung</span><b>${esc(o.code)}</b></div></div>` : ''}
+  </div>`).join('') : `<div class="empty"><div class="e">🧁</div><p style="margin:8px 0 16px">${all.length ? 'Không có đơn nào ở trạng thái này.' : 'Bạn chưa có đơn hàng nào.'}</p><a class="btn" href="index.html#products">Mua bánh ngay</a></div>`;
+}
+document.getElementById('filters').onclick = e => { const b = e.target.closest('.chip'); if (b) { fil = b.dataset.s; render(); } };
+render();
+</script>
+</body>
+</html>

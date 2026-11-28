@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giỏ hàng & Đặt mua — Tiệm Bánh Ngọt</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="hdr"></header>
+
+<main class="container">
+  <div class="page-hero">
+    <span class="bub" style="width:120px;height:120px;top:-40px;left:30%"></span>
+    <span class="bub" style="width:70px;height:70px;bottom:10px;left:8%;animation-delay:-3s"></span>
+    <div style="position:relative;z-index:1"><h1>Giỏ hàng của bạn</h1><p>Kiểm tra bánh, điền thông tin và đặt hàng thật nhanh 🍰</p></div>
+    <div class="big">🛒</div>
+  </div>
+  <div class="steps" id="steps">
+    <div class="step done"><i>✓</i><b>Chọn bánh</b></div><div class="step-line fill"></div>
+    <div class="step now" id="stp2"><i>2</i><b>Thông tin giao hàng</b></div><div class="step-line" id="ln2"></div>
+    <div class="step" id="stp3"><i>3</i><b>Thanh toán</b></div>
+  </div>
+  <div id="emptyBox" class="empty" style="display:none">
+    <div class="e">🧁</div><p style="margin:8px 0 16px">Giỏ hàng đang trống, chọn vài chiếc bánh nhé!</p>
+    <a class="btn" href="index.html#products">Xem sản phẩm</a>
+  </div>
+
+  <div class="checkout stagger" id="wrap" style="display:none">
+    <div>
+      <div class="panel deco"><h3>🍰 Sản phẩm đã chọn</h3><div class="ship-bar" id="shipBar"></div><div id="items"></div></div>
+
+      <form id="form" class="panel deco" novalidate>
+        <h3>📍 Thông tin giao hàng</h3>
+        <div class="err" id="err"></div>
+        <div class="row2">
+          <div class="field"><label>Họ và tên người nhận *</label><input id="name" required></div>
+          <div class="field"><label>Số điện thoại *</label><input id="phone" required inputmode="tel" placeholder="VD: 0912345678"></div>
+        </div>
+        <div class="field"><label>Địa chỉ giao hàng *</label>
+          <textarea id="addr" required placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"></textarea>
+          <button type="button" class="btn sm alt loc-btn" id="locBtn">📌 Lấy vị trí hiện tại của tôi</button>
+          <div class="hint" id="locInfo"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Ngày giờ muốn nhận (tuỳ chọn)</label><input id="when" type="datetime-local"></div>
+          <div class="field"><label>Ghi chú (tuỳ chọn)</label><input id="note" placeholder="Viết chữ lên bánh, gọi trước khi giao..."></div>
+        </div>
+
+        <h3 style="margin-top:10px">💳 Phương thức thanh toán</h3>
+        <label class="pay-opt on" id="optCash"><input type="radio" name="pay" value="cash" checked>
+          <span class="pe">💵</span><span><b>Tiền mặt</b><small>Thanh toán khi nhận bánh</small></span></label>
+        <label class="pay-opt" id="optBank"><input type="radio" name="pay" value="bank">
+          <span class="pe">🏦</span><span><b>Chuyển khoản</b><small>Chuyển khoản ngân hàng trước khi giao</small></span></label>
+        <div class="bank-box" id="bankBox">
+          <div><span>Ngân hàng</span><b id="bBank"></b></div>
+          <div><span>Số tài khoản</span><b id="bNum"></b></div>
+          <div><span>Chủ tài khoản</span><b id="bHolder"></b></div>
+          <div><span>Số tiền</span><b id="bAmt"></b></div>
+          <div><span>Nội dung CK</span><b>Tên + SĐT của bạn</b></div>
+          <p class="hint" style="margin-top:6px">Sau khi đặt hàng bạn sẽ nhận mã đơn để ghi vào nội dung chuyển khoản.</p>
+        </div>
+        <button class="btn" style="width:100%;margin-top:6px" type="submit">✅ Xác nhận đặt hàng</button>
+      </form>
+    </div>
+
+    <aside class="receipt" style="position:sticky;top:90px">
+      <span class="stamp">TIỆM BÁNH</span>
+      <h3>🧾 Tóm tắt đơn hàng</h3>
+      <div class="sum-row"><span>Tạm tính</span><b id="sSub"></b></div>
+      <div class="sum-row"><span>Phí giao hàng</span><b id="sShip"></b></div>
+      <div class="hint" id="shipHint"></div>
+      <div class="sum-row total"><span>Tổng cộng</span><span id="sTotal"></span></div>
+    </aside>
+  </div>
+</main>
+
+<div class="modal" id="okModal"><div class="box">
+  <div class="big">🎉</div>
+  <h2 class="script" style="color:var(--pink-d);font-size:30px">Đặt hàng thành công!</h2>
+  <div class="code" id="okCode"></div>
+  <p id="okMsg" style="margin:10px 0"></p>
+  <div class="bank-box show" id="okBank" style="text-align:left;display:none"></div>
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+    <a class="btn alt" href="index.html">Tiếp tục mua</a>
+    <a class="btn" href="orders.html">Xem đơn của tôi</a>
+  </div>
+</div></div>
+
+<div id="ftr"></div>
+<script src="app.js"></script>
+<script>
+renderChrome('cart');
+const $ = id => document.getElementById(id);
+const S = getSettings();
+let coords = null;
+
+function lines() {
+  const prods = getProducts();
+  return getCart().map(i => ({ ...i, p: prods.find(p => p.id === i.id) })).filter(l => l.p);
+}
+function totals() {
+  const sub = lines().reduce((s, l) => s + l.p.price * l.qty, 0);
+  const ship = sub === 0 || sub >= S.freeShipFrom ? 0 : S.shipFee;
+  return { sub, ship, total: sub + ship };
+}
+function render() {
+  // dọn sản phẩm đã bị xoá khỏi cửa hàng
+  const valid = lines().map(l => ({ id: l.id, qty: l.qty })); if (valid.length !== getCart().length) setCart(valid);
+  const ls = lines();
+  $('emptyBox').style.display = ls.length ? 'none' : '';
+  $('wrap').style.display = ls.length ? '' : 'none';
+  $('items').innerHTML = ls.map(l => `<div class="cart-item">
+    <div class="th">${productImg(l.p)}</div>
+    <div><div class="nm">${esc(l.p.name)}</div><div class="un">${money(l.p.price)} / cái</div>
+      <button class="rm" onclick="removeItem('${l.id}')">🗑 Xoá</button></div>
+    <div class="rt"><div class="qty"><button type="button" onclick="chg('${l.id}',-1)">−</button><input value="${l.qty}" onchange="setQ('${l.id}',this.value)"><button type="button" onclick="chg('${l.id}',1)">+</button></div>
+      <b style="color:var(--pink-d)">${money(l.p.price * l.qty)}</b></div></div>`).join('');
+  const t = totals();
+  $('sSub').textContent = money(t.sub);
+  $('sShip').textContent = t.ship ? money(t.ship) : 'Miễn phí';
+  $('shipHint').textContent = t.ship ? `Mua thêm ${money(S.freeShipFrom - t.sub)} để được miễn phí giao hàng.` : '';
+  $('sTotal').textContent = money(t.total);
+  $('bAmt').textContent = money(t.total);
+  const pct = Math.min(100, Math.round(t.sub / S.freeShipFrom * 100));
+  $('shipBar').innerHTML = t.ship ? `🚚 Mua thêm <b>${money(S.freeShipFrom - t.sub)}</b> để được <b>miễn phí giao hàng</b>!<div class="sb"><i style="width:${pct}%"></i></div>`
+    : `🎉 Tuyệt vời! Đơn của bạn được <b>miễn phí giao hàng</b>.<div class="sb"><i style="width:100%"></i></div>`;
+  updateBadge();
+}
+function chg(id, d) { setQ(id, (getCart().find(i => i.id === id)?.qty || 1) + d); }
+function setQ(id, v) {
+  const c = getCart(), it = c.find(i => i.id === id); if (!it) return;
+  it.qty = Math.max(1, Math.min(99, parseInt(v) || 1)); setCart(c); render();
+}
+function removeItem(id) { setCart(getCart().filter(i => i.id !== id)); render(); }
+
+/* thanh toán */
+$('bBank').textContent = S.bank; $('bNum').textContent = S.bankNumber; $('bHolder').textContent = S.bankHolder;
+document.querySelectorAll('input[name=pay]').forEach(r => r.onchange = () => {
+  const bank = r.value === 'bank' && r.checked;
+  $('stp3').classList.add('now'); $('ln2').classList.add('fill'); $('stp3').querySelector('i').textContent = '3';
+  $('optBank').classList.toggle('on', document.querySelector('input[name=pay]:checked').value === 'bank');
+  $('optCash').classList.toggle('on', document.querySelector('input[name=pay]:checked').value === 'cash');
+  $('bankBox').classList.toggle('show', document.querySelector('input[name=pay]:checked').value === 'bank');
+});
+
+/* vị trí */
+['name', 'phone', 'addr'].forEach(id => $(id).addEventListener('input', () => {
+  if ($('name').value.trim() && $('phone').value.trim() && $('addr').value.trim()) { $('stp2').classList.remove('now'); $('stp2').classList.add('done'); $('stp2').querySelector('i').textContent = '✓'; $('ln2').classList.add('fill'); $('stp3').classList.add('now'); }
+}));
+$('locBtn').onclick = () => {
+  if (!navigator.geolocation) return $('locInfo').textContent = 'Trình duyệt không hỗ trợ định vị. Hãy nhập địa chỉ thủ công.';
+  $('locInfo').textContent = 'Đang lấy vị trí...';
+  navigator.geolocation.getCurrentPosition(pos => {
+    coords = { lat: +pos.coords.latitude.toFixed(6), lng: +pos.coords.longitude.toFixed(6) };
+    $('locInfo').innerHTML = `✅ Đã lấy toạ độ ${coords.lat}, ${coords.lng} — <a href="https://www.google.com/maps?q=${coords.lat},${coords.lng}" target="_blank" style="color:var(--pink-d);font-weight:700">xem trên bản đồ</a>. Vẫn hãy ghi rõ địa chỉ ở trên nhé.`;
+  }, () => $('locInfo').textContent = 'Không lấy được vị trí (bạn có thể đã từ chối quyền). Hãy nhập địa chỉ thủ công.', { enableHighAccuracy: true, timeout: 10000 });
+};
+
+/* yêu cầu đăng nhập + điền sẵn thông tin */
+const user = getUser();
+if (!user) {
+  $('form').insertAdjacentHTML('afterbegin', '<div class="err show">Bạn cần <a href="login.html?next=cart.html" style="font-weight:700;text-decoration:underline">đăng nhập</a> để đặt hàng.</div>');
+} else { $('name').value = user.name; $('phone').value = user.phone || ''; }
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const err = m => { const b = $('err'); b.textContent = m; b.classList.add('show'); b.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  if (!getUser()) return navTo('login.html?next=cart.html');
+  const name = $('name').value.trim(), phone = $('phone').value.trim().replace(/[\s.-]/g, ''), addr = $('addr').value.trim();
+  if (!name) return err('Vui lòng nhập họ tên người nhận.');
+  if (!/^(0|\+84)\d{9,10}$/.test(phone)) return err('Số điện thoại không hợp lệ (VD: 0912345678).');
+  if (addr.length < 8) return err('Vui lòng nhập địa chỉ giao hàng đầy đủ.');
+  $('err').classList.remove('show');
+  const ls = lines(); if (!ls.length) return;
+  const t = totals(), pay = document.querySelector('input[name=pay]:checked').value;
+  const d = new Date(), code = 'BN' + String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + Math.random().toString(36).slice(2, 6).toUpperCase();
+  const order = {
+    id: uid('o_'), code, userId: user.id, createdAt: d.toISOString(),
+    customer: { name, phone, address: addr, coords, when: $('when').value, note: $('note').value.trim() },
+    items: ls.map(l => ({ id: l.id, name: l.p.name, price: l.p.price, qty: l.qty })),
+    subtotal: t.sub, shipFee: t.ship, total: t.total,
+    payMethod: pay, paid: false, status: 'Chờ xác nhận'
+  };
+  const orders = getOrders(); orders.push(order); if (!DB.set('orders', orders)) return;
+  setCart([]); render();
+  $('okCode').textContent = 'Mã đơn: ' + code;
+  if (pay === 'bank') {
+    $('okMsg').textContent = `Vui lòng chuyển khoản ${money(t.total)} với nội dung "${code}". Tiệm sẽ xác nhận khi nhận được tiền.`;
+    $('okBank').style.display = 'block';
+    $('okBank').innerHTML = `<div><span>Ngân hàng</span><b>${esc(S.bank)}</b></div><div><span>Số tài khoản</span><b>${esc(S.bankNumber)}</b></div><div><span>Chủ tài khoản</span><b>${esc(S.bankHolder)}</b></div><div><span>Số tiền</span><b>${money(t.total)}</b></div><div><span>Nội dung</span><b>${code}</b></div>`;
+  } else {
+    $('okMsg').textContent = `Tổng cần thanh toán khi nhận bánh: ${money(t.total)}. Tiệm sẽ liên hệ ${phone} để xác nhận đơn.`;
+    $('okBank').style.display = 'none';
+  }
+  $('okModal').classList.add('show'); confetti();
+};
+render();
+</script>
+</body>
+</html>

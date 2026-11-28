@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiệm Bánh Ngọt — Bánh tươi mỗi ngày</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="hdr"></header>
+
+<section class="slider" id="slider">
+  <div class="slides" id="slides"></div>
+  <button class="arrow prev" id="prev" aria-label="Trước">‹</button>
+  <button class="arrow next" id="next" aria-label="Sau">›</button>
+  <div class="dots" id="dots"></div>
+</section>
+
+<main class="container">
+  <div class="features">
+    <div class="feat"><div class="e">🍓</div><b>Nguyên liệu tươi</b><small>Chọn lọc mỗi ngày</small></div>
+    <div class="feat"><div class="e">🚚</div><b>Giao tận nơi</b><small>Nhanh chóng, cẩn thận</small></div>
+    <div class="feat"><div class="e">🎀</div><b>Gói quà xinh</b><small>Hộp bánh đẹp mắt</small></div>
+    <div class="feat"><div class="e">💳</div><b>Thanh toán dễ</b><small>Tiền mặt / Chuyển khoản</small></div>
+  </div>
+
+  <section class="section" id="hotSection" style="display:none">
+    <div class="sec-title"><h2>🔥 Bánh bán chạy</h2><div class="line"></div></div>
+    <div class="grid" id="hotGrid"></div>
+  </section>
+
+  <section class="section" id="newSection" style="display:none">
+    <div class="sec-title"><h2>✨ Bánh mới ra lò</h2><div class="line"></div></div>
+    <div class="grid" id="newGrid"></div>
+  </section>
+
+  <div class="band">
+    <div><h2>Đặt bánh nhanh gọn </h2><p>Liên hệ để được tư vấn mẫu bánh theo yêu cầu.</p></div>
+    <a class="btn" id="callBtn" href="#">📞 Gọi ngay</a>
+  </div>
+
+  <section class="section" id="products">
+    <div class="sec-title"><h2>🍰 Tất cả sản phẩm</h2><p id="countTxt"></p><div class="line"></div></div>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="🔍 Tìm bánh...">
+      <span id="chips" style="display:contents"></span>
+    </div>
+    <div class="grid" id="allGrid"></div>
+  </section>
+</main>
+
+<div id="ftr"></div>
+
+<script src="app.js"></script>
+<script>
+renderChrome('home');
+const S = getSettings();
+document.getElementById('callBtn').href = 'tel:' + S.phone.replace(/\s/g, '');
+
+/* ---------- thẻ sản phẩm ---------- */
+function cardHTML(p) {
+  const out = p.available === false;
+  return `<article class="card">
+    <div class="img">${productImg(p)}
+      <div class="tags">${p.hot ? '<span class="tag-hot">🔥 HOT</span>' : ''}${p.isNew ? '<span class="tag-new">MỚI</span>' : ''}${out ? '<span class="tag-out">Hết hàng</span>' : ''}</div>
+    </div>
+    <div class="body">
+      <div class="cat">${esc(p.category || 'Bánh ngọt')}</div>
+      <h3>${esc(p.name)}</h3>
+      <p class="desc">${esc(p.desc)}</p>
+      <div class="price">${money(p.price)}</div>
+      <div class="buy">
+        <div class="qty">
+          <button type="button" onclick="step('${p.id}',-1)">−</button>
+          <input id="q_${p.id}" value="1" inputmode="numeric" onchange="clampQty('${p.id}')">
+          <button type="button" onclick="step('${p.id}',1)">+</button>
+        </div>
+        <button class="btn sm alt" ${out ? 'disabled' : ''} onclick="addToCart('${p.id}', qtyOf('${p.id}'))">🛒 Thêm vào giỏ</button>
+        <button class="btn sm" ${out ? 'disabled' : ''} onclick="buyNow('${p.id}')">Đặt mua</button>
+      </div>
+    </div>
+  </article>`;
+}
+const qtyOf = id => Math.max(1, Math.min(99, parseInt(document.getElementById('q_' + id).value) || 1));
+const clampQty = id => document.getElementById('q_' + id).value = qtyOf(id);
+function step(id, d) { document.getElementById('q_' + id).value = Math.max(1, Math.min(99, qtyOf(id) + d)); }
+function buyNow(id) { addToCart(id, qtyOf(id)); navTo('cart.html'); }
+
+/* ---------- banner tự chuyển ---------- */
+const products = getProducts();
+const slides = [];
+slides.push(`<div class="slide s-welcome"><div class="container">
+  <div><span class="tag">🎉 Chào mừng đến ${esc(S.shopName)}</span>
+  <h1 class="script">Ngọt ngào từng miếng bánh</h1>
+  <p>Bánh làm thủ công, tươi mới mỗi ngày. Đặt online – giao tận nhà, thanh toán tiền mặt hoặc chuyển khoản.</p>
+  <a class="btn" href="#products">Xem bánh ngay</a></div>
+  <div class="pic">${cakeSVG('#ffa3c1')}</div></div></div>`);
+products.filter(p => p.hot || p.isNew).slice(0, 6).forEach((p, i) => {
+  const label = p.hot && p.isNew ? '🔥 HOT · ✨ MỚI' : p.hot ? '🔥 Bán chạy nhất' : '✨ Sản phẩm mới';
+  slides.push(`<div class="slide s-${(i % 3) + 1}"><div class="container">
+    <div><span class="tag">${label}</span><h1>${esc(p.name)}</h1>
+    <p>${esc(p.desc.length > 120 ? p.desc.slice(0, 117) + '...' : p.desc)}</p>
+    <div class="price">${money(p.price)}</div>
+    <button class="btn" onclick="addToCart('${p.id}',1);navTo('cart.html')">Đặt mua ngay</button></div>
+    <div class="pic">${productImg(p)}</div></div></div>`);
+});
+slides.push(`<div class="slide s-0" style="background:linear-gradient(120deg,#c9f2e3,#fff0b8)"><div class="container">
+  <div><span class="tag">🚚 Ưu đãi giao hàng</span><h1 class="script">Miễn phí giao từ ${money(S.freeShipFrom)}</h1>
+  <p>Đặt bánh kem trước 1 ngày để tiệm chuẩn bị chu đáo nhất cho bạn.</p>
+  <a class="btn" href="cart.html">Xem giỏ hàng</a></div>
+  <div class="pic" style="font-size:150px">🎁</div></div></div>`);
+
+const track = document.getElementById('slides'), dots = document.getElementById('dots');
+track.innerHTML = slides.join('');
+dots.innerHTML = slides.map((_, i) => `<button aria-label="Slide ${i + 1}" onclick="go(${i})"></button>`).join('');
+let cur = 0, timer;
+function go(i) {
+  cur = (i + slides.length) % slides.length;
+  track.style.transform = `translateX(-${cur * 100}%)`;
+  [...dots.children].forEach((d, k) => d.classList.toggle('on', k === cur));
+  restart();
+}
+function restart() { clearInterval(timer); timer = setInterval(() => go(cur + 1), 4500); }
+document.getElementById('prev').onclick = () => go(cur - 1);
+document.getElementById('next').onclick = () => go(cur + 1);
+const sl = document.getElementById('slider');
+sl.onmouseenter = () => clearInterval(timer); sl.onmouseleave = restart;
+let sx = 0;
+sl.addEventListener('touchstart', e => sx = e.touches[0].clientX, { passive: true });
+sl.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); });
+go(0);
+
+/* ---------- hot / mới ---------- */
+const hot = products.filter(p => p.hot), nw = products.filter(p => p.isNew);
+if (hot.length) { hotSection.style.display = ''; hotGrid.innerHTML = hot.map(cardHTML).join(''); }
+if (nw.length && !(nw.length === hot.length && nw.every(p => p.hot))) { newSection.style.display = ''; newGrid.innerHTML = nw.map(cardHTML).join(''); }
+
+/* ---------- tất cả sản phẩm + lọc ---------- */
+let cat = 'Tất cả';
+function renderAll() {
+  const kw = q.value.trim().toLowerCase();
+  const list = products.filter(p => (cat === 'Tất cả' || p.category === cat) && (p.name + ' ' + p.desc).toLowerCase().includes(kw));
+  countTxt.textContent = `${list.length} sản phẩm`;
+  allGrid.innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty" style="grid-column:1/-1"><div class="e">🧁</div><p>Chưa tìm thấy bánh phù hợp.</p></div>';
+}
+const cats = ['Tất cả', ...new Set(products.map(p => p.category).filter(Boolean))];
+chips.innerHTML = cats.length > 2 ? cats.map(c => `<button class="chip ${c === cat ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('') : '';
+chips.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cat = b.dataset.c; [...chips.children].forEach(x => x.classList.toggle('on', x === b)); renderAll(); };
+q.oninput = renderAll;
+renderAll();
+</script>
+</body>
+</html>

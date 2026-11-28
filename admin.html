@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị — Tiệm Bánh Ngọt</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="hdr"></header>
+<main class="container" id="main">
+  <h1 class="page-title">⚙️ Quản trị cửa hàng</h1>
+  <div class="admin-tabs">
+    <button class="chip on" data-t="prod">🍰 Sản phẩm</button>
+    <button class="chip" data-t="ord">📦 Đơn hàng <span class="pill r" id="newCnt" style="display:none"></span></button>
+    <button class="chip" data-t="set">🛠 Cài đặt</button>
+  </div>
+
+  <!-- SẢN PHẨM -->
+  <section id="t_prod" class="admin-grid">
+    <form class="panel" id="pf">
+      <h3 id="pfTitle">➕ Thêm sản phẩm mới</h3>
+      <input type="hidden" id="pid">
+      <div class="field"><label>Tên bánh *</label><input id="pn" required></div>
+      <div class="row2">
+        <div class="field"><label>Giá (VNĐ) *</label><input id="pp" type="number" min="0" step="1000" required></div>
+        <div class="field"><label>Danh mục</label><input id="pc" list="cats" placeholder="Bánh kem, Cupcake..."><datalist id="cats"></datalist></div>
+      </div>
+      <div class="field"><label>Mô tả</label><textarea id="pd"></textarea></div>
+      <div class="field"><label>Ảnh sản phẩm</label>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+          <div class="imgprev" id="prev"></div>
+          <div style="flex:1;min-width:180px">
+            <input type="file" id="pfile" accept="image/*">
+            <input id="purl" placeholder="hoặc dán link ảnh (https://...)" style="margin-top:8px;width:100%;padding:10px 14px;border-radius:14px;border:2px solid var(--pink-l);font:inherit">
+            <button type="button" class="btn sm alt" id="clrImg" style="margin-top:8px">Dùng ảnh bánh vẽ mặc định</button>
+          </div>
+        </div>
+        <div class="hint">Ảnh tải lên sẽ được tự thu nhỏ để lưu trong trình duyệt.</div>
+      </div>
+      <div class="field"><label>Màu kem (cho ảnh mặc định)</label><input id="pcol" type="color" value="#ff8fb1" style="height:44px;padding:4px"></div>
+      <div class="check">
+        <label><input type="checkbox" id="ph"> 🔥 Bán chạy (HOT)</label>
+        <label><input type="checkbox" id="pnew"> ✨ Mới</label>
+        <label><input type="checkbox" id="pav" checked> Còn hàng</label>
+      </div>
+      <p class="hint" style="margin-bottom:12px">Sản phẩm tick HOT/Mới sẽ tự xuất hiện trên banner trang chủ.</p>
+      <div style="display:flex;gap:10px"><button class="btn" type="submit" id="psave">💾 Lưu sản phẩm</button><button type="button" class="btn alt" id="pcancel" style="display:none">Huỷ sửa</button></div>
+    </form>
+    <div class="panel"><h3>📋 Danh sách sản phẩm (<span id="pcount"></span>)</h3>
+      <div class="table-wrap"><table><thead><tr><th></th><th>Tên</th><th>Giá</th><th>Nhãn</th><th></th></tr></thead><tbody id="ptb"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ĐƠN HÀNG -->
+  <section id="t_ord" style="display:none">
+    <div class="panel"><h3>📦 Đơn hàng</h3>
+      <div class="toolbar" style="justify-content:flex-start" id="ofilter"></div>
+      <div id="olist"></div></div>
+  </section>
+
+  <!-- CÀI ĐẶT -->
+  <section id="t_set" style="display:none">
+    <div class="admin-grid" style="grid-template-columns:1fr 1fr">
+      <form class="panel" id="sf">
+        <h3>🏪 Thông tin tiệm & thanh toán</h3>
+        <div class="field"><label>Tên tiệm</label><input id="sn"></div>
+        <div class="row2"><div class="field"><label>Số điện thoại</label><input id="sp"></div><div class="field"><label>Địa chỉ tiệm</label><input id="sa"></div></div>
+        <h4 style="margin:8px 0">🏦 Tài khoản nhận chuyển khoản</h4>
+        <div class="row2"><div class="field"><label>Ngân hàng</label><input id="sb"></div><div class="field"><label>Số tài khoản</label><input id="sbn"></div></div>
+        <div class="field"><label>Chủ tài khoản</label><input id="sbh"></div>
+        <h4 style="margin:8px 0">🚚 Phí giao hàng</h4>
+        <div class="row2"><div class="field"><label>Phí giao (VNĐ)</label><input id="sf1" type="number" min="0"></div><div class="field"><label>Miễn phí từ (VNĐ)</label><input id="sf2" type="number" min="0"></div></div>
+        <button class="btn" type="submit">💾 Lưu cài đặt</button>
+      </form>
+      <form class="panel" id="af">
+        <h3>🔐 Đổi mật khẩu quản trị</h3>
+        <div class="field"><label>Mật khẩu hiện tại</label><input id="op" type="password" required></div>
+        <div class="field"><label>Mật khẩu mới (≥ 6 ký tự)</label><input id="np" type="password" required minlength="6"></div>
+        <button class="btn choco" type="submit">Đổi mật khẩu</button>
+        <p class="hint" style="margin-top:14px">Lưu ý: dữ liệu (sản phẩm, đơn hàng, tài khoản) được lưu trong trình duyệt này. Hãy dùng đúng máy/trình duyệt của bạn để quản lý, và bấm “Sao lưu” dưới đây định kỳ.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <button type="button" class="btn sm alt" id="bk">⬇️ Sao lưu dữ liệu</button>
+          <label class="btn sm alt" style="cursor:pointer">⬆️ Khôi phục<input type="file" id="rs" accept="application/json" style="display:none"></label>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+<div id="ftr"></div>
+<script src="app.js"></script>
+<script>
+const me = getUser();
+if (!me || me.role !== 'admin') {
+  document.getElementById('hdr').innerHTML = '';
+  document.getElementById('main').innerHTML = '<div class="empty" style="margin:60px 0"><div class="e">🔒</div><p style="margin:8px 0 16px">Khu vực chỉ dành cho chủ tiệm.</p><a class="btn" href="login.html">Đăng nhập quản trị</a></div>';
+  throw new Error('not admin');
+}
+renderChrome('admin');
+const $ = id => document.getElementById(id);
+
+/* tabs */
+document.querySelectorAll('.admin-tabs .chip').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.admin-tabs .chip').forEach(x => x.classList.toggle('on', x === b));
+  ['prod', 'ord', 'set'].forEach(t => $('t_' + t).style.display = t === b.dataset.t ? '' : 'none');
+  if (b.dataset.t === 'ord') renderOrders();
+});
+
+/* ===== Sản phẩm ===== */
+let img = '';
+function setPrev() { $('prev').innerHTML = img ? `<img src="${esc(img)}" alt="">` : cakeSVG($('pcol').value); }
+function resetForm() {
+  $('pf').reset(); $('pid').value = ''; img = ''; $('pcol').value = '#ff8fb1'; $('pav').checked = true;
+  $('pfTitle').textContent = '➕ Thêm sản phẩm mới'; $('pcancel').style.display = 'none'; setPrev();
+}
+$('pcol').oninput = setPrev;
+$('purl').onchange = () => { img = $('purl').value.trim(); setPrev(); };
+$('clrImg').onclick = () => { img = ''; $('purl').value = ''; $('pfile').value = ''; setPrev(); };
+$('pfile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const m = 800, k = Math.min(1, m / Math.max(im.width, im.height));
+      const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      img = c.toDataURL('image/jpeg', .82); $('purl').value = ''; setPrev();
+    };
+    im.onerror = () => toast('Không đọc được file ảnh này.');
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+};
+$('pcancel').onclick = resetForm;
+$('pf').onsubmit = e => {
+  e.preventDefault();
+  const list = getProducts(), id = $('pid').value;
+  const p = {
+    id: id || uid('p_'), name: $('pn').value.trim(), price: Math.max(0, Number($('pp').value) || 0),
+    category: $('pc').value.trim() || 'Bánh ngọt', desc: $('pd').value.trim(), img, color: $('pcol').value,
+    hot: $('ph').checked, isNew: $('pnew').checked, available: $('pav').checked
+  };
+  if (!p.name) return toast('Nhập tên bánh nhé.');
+  const i = list.findIndex(x => x.id === id);
+  if (i >= 0) list[i] = p; else list.unshift(p);
+  if (!DB.set('products', list)) return;
+  toast(i >= 0 ? 'Đã cập nhật sản phẩm ✅' : 'Đã thêm sản phẩm mới 🎉');
+  resetForm(); renderProducts();
+};
+function editP(id) {
+  const p = getProducts().find(x => x.id === id); if (!p) return;
+  $('pid').value = p.id; $('pn').value = p.name; $('pp').value = p.price; $('pc').value = p.category || ''; $('pd').value = p.desc || '';
+  img = p.img || ''; $('purl').value = /^https?:/.test(img) ? img : ''; $('pcol').value = p.color || '#ff8fb1';
+  $('ph').checked = !!p.hot; $('pnew').checked = !!p.isNew; $('pav').checked = p.available !== false;
+  $('pfTitle').textContent = '✏️ Sửa sản phẩm'; $('pcancel').style.display = ''; setPrev();
+  $('pf').scrollIntoView({ behavior: 'smooth' });
+}
+function delP(id) {
+  const p = getProducts().find(x => x.id === id);
+  if (!p || !confirm(`Xoá "${p.name}"?`)) return;
+  DB.set('products', getProducts().filter(x => x.id !== id));
+  setCart(getCart().filter(i => i.id !== id)); renderProducts(); toast('Đã xoá sản phẩm');
+}
+function renderProducts() {
+  const ps = getProducts();
+  $('pcount').textContent = ps.length;
+  $('cats').innerHTML = [...new Set(ps.map(p => p.category).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
+  $('ptb').innerHTML = ps.length ? ps.map(p => `<tr>
+    <td><div class="mini">${productImg(p)}</div></td>
+    <td><b>${esc(p.name)}</b><br><span class="hint">${esc(p.category || '')}</span></td>
+    <td>${money(p.price)}</td>
+    <td>${p.hot ? '<span class="pill r">HOT</span> ' : ''}${p.isNew ? '<span class="pill g">MỚI</span> ' : ''}${p.available === false ? '<span class="pill">Hết hàng</span>' : ''}</td>
+    <td style="white-space:nowrap"><button class="btn sm alt" onclick="editP('${p.id}')">Sửa</button> <button class="btn sm danger" onclick="delP('${p.id}')">Xoá</button></td></tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;padding:30px">Chưa có sản phẩm. Hãy thêm ở form bên trái.</td></tr>';
+}
+
+/* ===== Đơn hàng ===== */
+const STATUS = ['Chờ xác nhận', 'Đã xác nhận', 'Đang giao', 'Hoàn thành', 'Đã hủy'];
+const stCls = { 'Chờ xác nhận': 'y', 'Đã xác nhận': 'b', 'Đang giao': 'b', 'Hoàn thành': 'g', 'Đã hủy': 'r' };
+let ofil = 'Tất cả';
+function renderOrders() {
+  const all = getOrders().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const pending = all.filter(o => o.status === 'Chờ xác nhận').length;
+  $('newCnt').style.display = pending ? '' : 'none'; $('newCnt').textContent = pending;
+  $('ofilter').innerHTML = ['Tất cả', ...STATUS].map(s => `<button class="chip ${s === ofil ? 'on' : ''}" onclick="ofil='${s}';renderOrders()">${s}</button>`).join('');
+  const list = ofil === 'Tất cả' ? all : all.filter(o => o.status === ofil);
+  $('olist').innerHTML = list.length ? list.map(o => {
+    const c = o.customer;
+    return `<div class="order">
+    <div class="top"><b>#${esc(o.code)} · ${new Date(o.createdAt).toLocaleString('vi-VN')}</b><span class="pill ${stCls[o.status] || ''}">${esc(o.status)}</span></div>
+    <div>👤 <b>${esc(c.name)}</b> · 📞 <a href="tel:${esc(c.phone)}" style="color:var(--pink-d);font-weight:700">${esc(c.phone)}</a></div>
+    <div>📍 ${esc(c.address)} ${c.coords ? `<a target="_blank" style="color:var(--pink-d);font-weight:700" href="https://www.google.com/maps?q=${c.coords.lat},${c.coords.lng}">[Bản đồ]</a>` : ''}</div>
+    ${c.when ? `<div>⏰ Muốn nhận: ${new Date(c.when).toLocaleString('vi-VN')}</div>` : ''}${c.note ? `<div>📝 ${esc(c.note)}</div>` : ''}
+    <ul>${o.items.map(i => `<li>${esc(i.name)} × ${i.qty} — ${money(i.price * i.qty)}</li>`).join('')}</ul>
+    <div>Phí giao: ${money(o.shipFee)} · <b style="color:var(--pink-d)">Tổng: ${money(o.total)}</b> · ${o.payMethod === 'bank' ? '🏦 Chuyển khoản' : '💵 Tiền mặt'}
+      <span class="pill ${o.paid ? 'g' : 'y'}">${o.paid ? 'Đã thanh toán' : 'Chưa thanh toán'}</span></div>
+    <div class="acts">
+      <select onchange="setStatus('${o.id}',this.value)">${STATUS.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      <button class="btn sm alt" onclick="togglePaid('${o.id}')">${o.paid ? 'Bỏ đánh dấu đã thanh toán' : '✔ Đánh dấu đã thanh toán'}</button>
+      <button class="btn sm danger" onclick="delO('${o.id}')">Xoá</button>
+    </div></div>`;
+  }).join('') : '<div class="empty"><div class="e">📭</div><p>Chưa có đơn hàng.</p></div>';
+}
+function upd(id, fn) { const os = getOrders(), o = os.find(x => x.id === id); if (o) { fn(o); DB.set('orders', os); renderOrders(); } }
+const setStatus = (id, s) => upd(id, o => { o.status = s; if (s === 'Hoàn thành' && o.payMethod === 'cash') o.paid = true; });
+const togglePaid = id => upd(id, o => o.paid = !o.paid);
+function delO(id) { if (confirm('Xoá đơn hàng này?')) { DB.set('orders', getOrders().filter(o => o.id !== id)); renderOrders(); } }
+
+/* ===== Cài đặt ===== */
+const S = getSettings();
+$('sn').value = S.shopName; $('sp').value = S.phone; $('sa').value = S.address;
+$('sb').value = S.bank; $('sbn').value = S.bankNumber; $('sbh').value = S.bankHolder;
+$('sf1').value = S.shipFee; $('sf2').value = S.freeShipFrom;
+$('sf').onsubmit = e => {
+  e.preventDefault();
+  DB.set('settings', { shopName: $('sn').value.trim() || DEFAULT_SETTINGS.shopName, phone: $('sp').value.trim(), address: $('sa').value.trim(),
+    bank: $('sb').value.trim(), bankNumber: $('sbn').value.trim(), bankHolder: $('sbh').value.trim().toUpperCase(),
+    shipFee: Number($('sf1').value) || 0, freeShipFrom: Number($('sf2').value) || 0 });
+  toast('Đã lưu cài đặt ✅'); renderChrome('admin');
+};
+$('af').onsubmit = e => {
+  e.preventDefault();
+  const us = getUsers(), a = us.find(u => u.id === me.id);
+  if (a.password !== $('op').value) return toast('Mật khẩu hiện tại không đúng.');
+  a.password = $('np').value; DB.set('users', us); $('af').reset(); toast('Đã đổi mật khẩu ✅');
+};
+$('bk').onclick = () => {
+  const data = {}; Object.keys(localStorage).filter(k => k.startsWith('cs_') && k !== 'cs_session' && k !== 'cs_cart').forEach(k => data[k] = localStorage.getItem(k));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  a.download = 'sao-luu-tiem-banh-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
+};
+$('rs').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!confirm('Khôi phục sẽ ghi đè dữ liệu hiện tại. Tiếp tục?')) return;
+      Object.entries(d).forEach(([k, v]) => { if (k.startsWith('cs_')) localStorage.setItem(k, v); });
+      location.reload();
+    } catch (er) { toast('File sao lưu không hợp lệ.'); }
+  };
+  r.readAsText(f);
+};
+
+setPrev(); renderProducts(); renderOrders();
+</script>
+</body>
+</html>
