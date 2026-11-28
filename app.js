@@ -8,7 +8,7 @@ const DB = {
 };
 
 const DEFAULT_SETTINGS = {
-  shopName: 'Tiệm Bánh Ngọt Mây',
+  shopName: 'Tiệm Bánh Ngọt',
   phone: '0900 000 000',
   address: 'Số 1, Đường Ngọt Ngào, Hà Nội',
   bank: 'Vietcombank',
@@ -26,7 +26,10 @@ const DEFAULT_SETTINGS = {
       color: '#ff8fb1', img: '', hot: true, isNew: true, available: true
     }]);
   }
-  if (!DB.get('settings')) DB.set('settings', DEFAULT_SETTINGS);
+  const st = DB.get('settings');
+  if (!st) DB.set('settings', DEFAULT_SETTINGS);
+  else if (st.shopName === 'Tiệm Bánh Ngọt Mây') { st.shopName = DEFAULT_SETTINGS.shopName; DB.set('settings', st); } // đổi tên cũ
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); // xin trình duyệt không tự xoá dữ liệu
   if (!DB.get('users')) {
     DB.set('users', [{ id: 'u_admin', role: 'admin', name: 'Chủ tiệm', username: 'admin', phone: '', password: 'admin123' }]);
   }
